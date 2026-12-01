@@ -50,6 +50,8 @@ function Results({ url, timestamp }: { url: string; timestamp: string | null }) 
     | { phase: "done"; html: string }
     | { phase: "error"; message: string }
   >({ phase: "idle" });
+  // "Copy séance link" feedback: true for 2 seconds after copying.
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!validUrl) return;
@@ -123,6 +125,16 @@ function Results({ url, timestamp }: { url: string; timestamp: string | null }) 
 
   const { page } = state;
 
+  async function copySéanceLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable (e.g. insecure context) — quietly do nothing.
+    }
+  }
+
   async function reincarnate(target: "reborn" | "compare" = "reborn") {
     if (state.phase !== "done") return;
     setView(target);
@@ -168,6 +180,9 @@ function Results({ url, timestamp }: { url: string; timestamp: string | null }) 
         <a href={page.archiveUrl} target="_blank" rel="noopener noreferrer">
           See the original archive copy
         </a>
+        <button type="button" className={styles.linkButton} onClick={copySéanceLink}>
+          {copied ? "Link copied 👻" : "Copy séance link"}
+        </button>
       </div>
 
       {mediumLoading && (

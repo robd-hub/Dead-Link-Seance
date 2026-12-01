@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check code on save",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": "npx tsc --noEmit && npx eslint app lib"
+      },
+      "description": "Runs the type checker and linter whenever I save a file in app/ or lib/.",
+      "matcher": "^(app|lib)/.*\\.tsx?$",
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}
